@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoachPro - Football Management Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c, #4facfe, #00f2fe);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Floating particles background */
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border-right: 1px solid rgba(255, 255, 255, 0.18);
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+        }
+
+        .nav-menu {
+            padding: 1rem 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem 2rem;
+            color: #64748b;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item:hover {
+            background: linear-gradient(90deg, rgba(102, 126, 234, 0.1), transparent);
+            color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-item i {
+            margin-right: 1rem;
+            font-size: 1.2rem;
+            width: 20px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            padding: 1.5rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
+
+        .welcome {
+            animation: fadeInUp 1s ease;
+        }
+
+        .welcome h2 {
+            font-size: 2rem;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome p {
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Page Content */
+        .page-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .card:hover::before {
+            left: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(31, 38, 135, 0.5);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        /* Grid Layouts */
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+        .grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+        /* Dashboard specific styles */
+        .next-game {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .teams {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 2rem 0;
+        }
+
+        .team {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .team-logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .vs {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Stats */
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Progress bars */
+        .progress {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 2s ease;
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200px 0; }
+            100% { background-position: 200px 0; }
+        }
+
+        /* Tables */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        .table th,
+        .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .table th {
+            background: rgba(102, 126, 234, 0.1);
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .table tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+            transform: scale(1.01);
+        }
+
+        /* Player cards */
+        .player-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .player-card:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateX(10px);
+        }
+
+        .player-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Messages */
+        .message {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            background: rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .message:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateX(5px);
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Calendar */
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .calendar-day:hover {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .calendar-day.today {
+            background: linear-gradient(45deg, #f093fb, #f5576c);
+            color: white;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+            }
+            
+            .nav-menu {
+                display: flex;
+                overflow-x: auto;
+                padding: 0.5rem;
+            }
+            
+            .nav-item {
+                white-space: nowrap;
+                padding: 0.5rem 1rem;
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+
+        /* Loading animation */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradientShift 3s ease infinite;
+            z-index: 9999;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Background Particles -->
+    <div class="bg-particles" id="bgParticles"></div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h1><i class="fas fa-futbol"></i> CoachPro</h1>
+            </div>
+            <div class="nav-menu">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-page="squad">
+                    <i class="fas fa-users"></i> Squad
+                </a>
+                <a href="#" class="nav-item" data-page="messenger">
+                    <i class="fas fa-comments"></i> Messenger
+                </a>
+                <a href="#" class="nav-item" data-page="statistics">
+                    <i class="fas fa-chart-line"></i> Statistics
+                </a>
+                <a href="#" class="nav-item" data-page="calendar">
+                    <i class="fas fa-calendar-alt"></i> Calendar
+                </a>
+                <a href="#" class="nav-item" data-page="finance">
+                    <i class="fas fa-euro-sign"></i> Finance
+                </a>
+                <a href="#" class="nav-item" data-page="transfers">
+                    <i class="fas fa-exchange-alt"></i> Transfers
+                </a>
+                <a href="#" class="nav-item" data-page="academy">
+                    <i class="fas fa-graduation-cap"></i> Youth Academy
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="welcome">
+                    <p>Welcome back, Andrea 👋</p>
+                    <h2 id="pageTitle">Dashboard</h2>
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar">AP</div>
+                    <div>
+                        <strong>Andrea Piro</strong>
+                        <div style="color: #64748b; font-size: 0.9rem;">Head Coach</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Page -->
+            <div class="page-content active" id="dashboard">
+                <div class="grid grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-gamepad"></i> Next Game</h3>
+                            <a href="#" class="btn btn-primary">View Calendar</a>
+                        </div>
+                        <div class="next-game">
+                            <p style="color: #64748b; margin-bottom: 0.5rem;">Serie A</p>
+                            <p style="color: #64748b; margin-bottom: 2rem;">21:00, 11 November, 2020</p>
+                            <div class="teams">
+                                <div class="team">
+                                    <div class="team-logo">⚫⚪</div>
+                                    <strong>Juventus</strong>
+                                </div>
+                                <div class="vs">VS</div>
+                                <div class="team">
+                                    <div class="team-logo">🟢⚫</div>
+                                    <strong>Sassuolo</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-chart-bar"></i> Game Statistics</h3>
+                            <a href="#" class="btn btn-primary">View All</a>
+                        </div>
+                        <div class="grid grid-3">
+                            <div class="stat-card">
+                                <div class="stat-value">6</div>
+                                <div class="stat-label">Victories</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">0</div>
+                                <div class="stat-label">Draws</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">1</div>
+                                <div class="stat-label">Lost</div>
+                            </div>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 85%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-4">
+                    <div class="card stat-card">
+                        <i class="fas fa-percentage" style="font-size: 2rem; color: #667eea; margin-bottom: 1rem;"></i>
+                        <div class="stat-value">65%</div>
+                        <div class="stat-label">Possession</div>
+                    </div>
+                    <div class="card stat-card">
+                        <i class="fas fa-euro-sign" style="font-size: 2rem; color: #f093fb; margin-bottom: 1rem;"></i>
+                        <div class="stat-value">€690.2M</div>
+                        <div class="stat-label">Overall Pace</div>
+                    </div>
+                    <div class="card stat-card">
+                        <i class="fas fa-money-bill-wave" style="font-size: 2rem; color: #f5576c; margin-bottom: 1rem;"></i>
+                        <div class="stat-value">€240.6M</div>
+                        <div class="stat-label">Transfer Budget</div>
+                    </div>
+                    <div class="card stat-card">
+                        <i class="fas fa-star" style="font-size: 2rem; color: #4facfe; margin-bottom: 1rem;"></i>
+                        <div class="stat-value">7.2</div>
+                        <div class="stat-label">Average Score</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-trophy"></i> League Standings</h3>
+                        <a href="#" class="btn btn-primary">View All</a>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Team</th>
+                                <th>MP</th>
+                                <th>W</th>
+                                <th>D</th>
+                                <th>L</th>
+                                <th>GD</th>
+                                <th>PTS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td><i class="fas fa-circle" style="color: black;"></i> Juventus</td>
+                                <td>8</td>
+                                <td>6</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>13.5</td>
+                                <td><strong>19</strong></td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td><i class="fas fa-circle" style="color: blue;"></i> Atalanta</td>
+                                <td>8</td>
+                                <td>5</td>
+                                <td>1</td>
+                                <td>2</td>
+                                <td>10.2</td>
+                                <td><strong>16</strong></td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td><i class="fas fa-circle" style="color: navy;"></i> Inter</td>
+                                <td>8</td>
+                                <td>5</td>
+                                <td>0</td>
+                                <td>3</td>
+                                <td>10.3</td>
+                                <td><strong>15</strong></td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td><i class="fas fa-circle" style="color: lightblue;"></i> Napoli</td>
+                                <td>8</td>
+                                <td>4</td>
+                                <td>1</td>
+                                <td>3</td>
+                                <td>14.6</td>
+                                <td><strong>13</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Squad Page -->
+            <div class="page-content" id="squad">
+                <div class="grid grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-users"></i> Starting XI</h3>
+                            <a href="#" class="btn btn-primary">Edit Formation</a>
+                        </div>
+                        <div class="player-card">
+                            <div class="player-avatar">GK</div>
+                            <div>
+                                <strong>Gianluigi Buffon</strong>
+                                <div style="color: #64748b;">Goalkeeper • Age: 43</div>
+                            </div>
+                        </div>
+                        <div class="player-card">
+                            <div class="player-avatar">DF</div>
+                            <div>
+                                <strong>Giorgio Chiellini</strong>
+                                <div style="color: #64748b;">Defender • Age: 37</div>
+                            </div>
+                        </div>
+                        <div class="player-card">
+                            <div class="player-avatar">MF</div>
+                            <div>
+                                <strong>Paulo Dybala</strong>
+                                <div style="color: #64748b;">Midfielder • Age: 27</div>
+                            </div>
+                        </div>
+                        <div class="player-card">
+                            <div class="player-avatar">FW</div>
+                            <div>
+                                <strong>Cristiano Ronaldo</strong>
+                                <div style="color: #64748b;">Forward • Age: 36</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-chart-line"></i> Player Performance</h3>
+                        </div>
+                        <div class="grid grid-2">
+                            <div class="stat-card">
+                                <div class="stat-value">89%</div>
+                                <div class="stat-label">Pass Accuracy</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">23</div>
+                                <div class="stat-label">Goals Scored</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">12</div>
+                                <div class="stat-label">Assists</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">94%</div>
+                                <div class="stat-label">Fitness Level</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-clipboard-list"></i> Squad List</h3>
+                        <a href="#" class="btn btn-primary">Add Player</a>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Player</th>
+                                <th>Position</th>
+                                <th>Age</th>
+                                <th>Goals</th>
+                                <th>Assists</th>
+                                <th>Rating</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Cristiano Ronaldo</strong></td>
+                                <td>Forward</td>
+                                <td>36</td>
+                                <td>15</td>
+                                <td>3</td>
+                                <td><span style="color: #22c55e;">9.2</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Paulo Dybala</strong></td>
+                                <td>Midfielder</td>
+                                <td>27</td>
+                                <td>8</td>
+                                <td>9</td>
+                                <td><span style="color: #22c55e;">8.7</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Messenger Page -->
+            <div class="page-content" id="messenger">
+                <div class="grid grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-inbox"></i> Recent Messages</h3>
+                            <a href="#" class="btn btn-primary">New Message</a>
+                        </div>
+                        <div class="message">
+                            <div class="message-avatar">CR</div>
+                            <div>
+                                <strong>Cristiano Ronaldo</strong>
+                                <p style="color: #64748b; margin: 0.5rem 0;">Coach, I'm ready for tomorrow's training session!</p>
+                                <small style="color: #94a3b8;">2 minutes ago</small>
+                            </div>
+                        </div>
+                        <div class="message">
+                            <div class="message-avatar">PD</div>
+                            <div>
+                                <strong>Paulo Dybala</strong>
+                                <p style="color: #64748b; margin: 0.5rem 0;">Thank you for the tactical advice. I'll work on it.</p>
+                                <small style="color: #94a3b8;">15 minutes ago</small>
+                            </div>
+                        </div>
+                        <div class="message">
+                            <div class="message-avatar">GC</div>
+                            <div>
+                                <strong>Giorgio Chiellini</strong>
+                                <p style="color: #64748b; margin: 0.5rem 0;">The new defensive strategy is working great!</p>
+                                <small style="color: #94a3b8;">1 hour ago</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-bell"></i> Notifications</h3>
+                        </div>
+                        <div class="message">
+                            <div class="message-avatar" style="background: linear-gradient(45deg, #f093fb, #f5576c);"><i class="fas fa-trophy"></i></div>
+                            <div>
+                                <strong>Match Result</strong>
+                                <p style="color: #64748b; margin: 0.5rem 0;">Juventus won 3-1 against Bologna</p>
+                                <small style="color: #94a3b8;">3 hours ago</small>
+                            </div>
+                        </div>
+                        <div class="message">
+                            <div class="message-avatar" style="background: linear-gradient(45deg, #4facfe, #00f2fe);"><i class="fas fa-calendar"></i></div>
+                            <div>
+                                <strong>Training Schedule</strong>
+                                <p style="color: #64748b; margin: 0.5rem 0;">Tomorrow's training at 10:00 AM</p>
+                                <small style="color: #94a3b8;">5 hours ago</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-comments"></i> Team Chat</h3>
+                    </div>
+                    <div style="height: 300px; overflow-y: auto; border: 1px solid rgba(0,0,0,0.1); border-radius: 10px; padding: 1rem;">
+                        <div style="margin-bottom: 1rem;">
+                            <strong>Coach Andrea:</strong>
+                            <p style="background: #667eea; color: white; padding: 0.5rem; border-radius: 10px; margin: 0.5rem 0;">Great job in today's match everyone! 👏</p>
+                            <small style="color: #94a3b8;">10:30 AM</small>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <strong>Cristiano:</strong>
+                            <p style="background: #f1f5f9; padding: 0.5rem; border-radius: 10px; margin: 0.5rem 0;">Thank you coach! The team spirit was amazing! ⚽</p>
+                            <small style="color: #94a3b8;">10:32 AM</small>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <strong>Dybala:</strong>
+                            <p style="background: #f1f5f9; padding: 0.5rem; border-radius: 10px; margin: 0.5rem 0;">Ready for the next challenge! 💪</p>
+                            <small style="color: #94a3b8;">10:33 AM</small>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <input type="text" placeholder="Type your message..." style="flex: 1; padding: 0.8rem; border: 1px solid rgba(0,0,0,0.1); border-radius: 10px;">
+                        <button class="btn btn-primary"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Page -->
+            <div class="page-content" id="statistics">
+                <div class="grid grid-3">
+                    <div class="card stat-card">
+                        <i class="fas fa-futbol" style="font-size: 2rem; color: #667eea; margin-bottom: 1rem;"></i>
+                        <div class="stat-value">156</div>
+                        <div class="stat-label">Total Matches</div>
+                    </div>
+                    <div class="card stat-card">
+                        <i class="fas fa-trophy" style="font-size: 2rem; color: #22c55e; margin-bottom: 1rem;"></i>
+                        <div class="stat-value">89%</div>
+                        <div class="stat-label">Win Rate</div>
+                    </div>
+                    <div class="card stat-card">
+                        <i class="fas fa-crosshairs" style="font-size: 2rem; color: #f5576c; margin-bottom: 1rem;"></i>
+                        <div class="stat-value">2.8</div>
+                        <div class="stat-label">Goals Per Game</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-chart-area"></i> Performance Analytics</h3>
+                        <select style="padding: 0.5rem; border-radius: 5px; border: 1px solid rgba(0,0,0,0.1);">
+                            <option>Last 10 Games</option>
+                            <option>This Season</option>
+                            <option>All Time</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-4">
+                        <div>
+                            <div style="color: #64748b; margin-bottom: 0.5rem;">Ball Possession</div>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: 68%; background: linear-gradient(90deg, #22c55e, #16a34a);"></div>
+                            </div>
+                            <div style="font-weight: bold;">68%</div>
+                        </div>
+                        <div>
+                            <div style="color: #64748b; margin-bottom: 0.5rem;">Pass Accuracy</div>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: 85%; background: linear-gradient(90deg, #3b82f6, #1d4ed8);"></div>
+                            </div>
+                            <div style="font-weight: bold;">85%</div>
+                        </div>
+                        <div>
+                            <div style="color: #64748b; margin-bottom: 0.5rem;">Shot Accuracy</div>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: 72%; background: linear-gradient(90deg, #f59e0b, #d97706);"></div>
+                            </div>
+                            <div style="font-weight: bold;">72%</div>
+                        </div>
+                        <div>
+                            <div style="color: #64748b; margin-bottom: 0.5rem;">Defense Rating</div>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: 91%; background: linear-gradient(90deg, #8b5cf6, #7c3aed);"></div>
+                            </div>
+                            <div style="font-weight: bold;">91%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-chart-pie"></i> Goal Distribution</h3>
+                        </div>
+                        <div class="grid grid-2">
+                            <div style="text-align: center;">
+                                <div style="width: 100px; height: 100px; border-radius: 50%; background: conic-gradient(#667eea 0deg 180deg, #f093fb 180deg 270deg, #4facfe 270deg 360deg); margin: 0 auto 1rem;"></div>
+                            </div>
+                            <div>
+                                <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+                                    <div style="width: 12px; height: 12px; background: #667eea; border-radius: 50%; margin-right: 0.5rem;"></div>
+                                    <span>First Half: 50%</span>
+                                </div>
+                                <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+                                    <div style="width: 12px; height: 12px; background: #f093fb; border-radius: 50%; margin-right: 0.5rem;"></div>
+                                    <span>Second Half: 25%</span>
+                                </div>
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 12px; height: 12px; background: #4facfe; border-radius: 50%; margin-right: 0.5rem;"></div>
+                                    <span>Extra Time: 25%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-medal"></i> Top Scorers</h3>
+                        </div>
+                        <div class="player-card">
+                            <div class="player-avatar">1</div>
+                            <div style="flex: 1;">
+                                <strong>Cristiano Ronaldo</strong>
+                                <div style="color: #64748b;">Forward</div>
+                            </div>
+                            <div style="font-size: 1.2rem; font-weight: bold; color: #667eea;">15 Goals</div>
+                        </div>
+                        <div class="player-card">
+                            <div class="player-avatar">2</div>
+                            <div style="flex: 1;">
+                                <strong>Paulo Dybala</strong>
+                                <div style="color: #64748b;">Midfielder</div>
+                            </div>
+                            <div style="font-size: 1.2rem; font-weight: bold; color: #667eea;">8 Goals</div>
+                        </div>
+                        <div class="player-card">
+                            <div class="player-avatar">3</div>
+                            <div style="flex: 1;">
+                                <strong>Federico Chiesa</strong>
+                                <div style="color: #64748b;">Winger</div>
+                            </div>
+                            <div style="font-size: 1.2rem; font-weight: bold; color: #667eea;">6 Goals</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar Page -->
+            <div class="page-content" id="calendar">
+                <div class="grid grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-calendar"></i> November 2020</h3>
+                            <div>
+                                <button class="btn" style="background: #f1f5f9; color: #64748b; margin-right: 0.5rem;"><i class="fas fa-chevron-left"></i></button>
+                                <button class="btn" style="background: #f1f5f9; color: #64748b;"><i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                        <div class="calendar">
+                            <div style="text-align: center; font-weight: bold; color: #64748b;">Sun</div>
+                            <div style="text-align: center; font-weight: bold; color: #64748b;">Mon</div>
+                            <div style="text-align: center; font-weight: bold; color: #64748b;">Tue</div>
+                            <div style="text-align: center; font-weight: bold; color: #64748b;">Wed</div>
+                            <div style="text-align: center; font-weight: bold; color: #64748b;">Thu</div>
+                            <div style="text-align: center; font-weight: bold; color: #64748b;">Fri</div>
+                            <div style="text-align: center; font-weight: bold; color: #64748b;">Sat</div>
+                            <div class="calendar-day">1</div>
+                            <div class="calendar-day">2</div>
+                            <div class="calendar-day">3</div>
+                            <div class="calendar-day">4</div>
+                            <div class="calendar-day">5</div>
+                            <div class="calendar-day">6</div>
+                            <div class="calendar-day">7</div>
+                            <div class="calendar-day">8</div>
+                            <div class="calendar-day">9</div>
+                            <div class="calendar-day">10</div>
+                            <div class="calendar-day today">11</div>
+                            <div class="calendar-day">12</div>
+                            <div class="calendar-day">13</div>
+                            <div class="calendar-day">14</div>
+                            <div class="calendar-day">15</div>
+                            <div class="calendar-day">16</div>
+                            <div class="calendar-day">17</div>
+                            <div class="calendar-day">18</div>
+                            <div class="calendar-day">19</div>
+                            <div class="calendar-day">20</div>
+                            <div class="calendar-day">21</div>
+                            <div class="calendar-day">22</div>
+                            <div class="calendar-day">23</div>
+                            <div class="calendar-day">24</div>
+                            <div class="calendar-day">25</div>
+                            <div class="calendar-day">26</div>
+                            <div class="calendar-day">27</div>
+                            <div class="calendar-day">28</div>
+                            <div class="calendar-day">29</div>
+                            <div class="calendar-day">30</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-clock"></i> Today's Schedule</h3>
+                            <a href="#" class="btn btn-primary">Add Event</a>
+                        </div>
+                        <div style="padding: 1rem 0;">
+                            <div style="display: flex; align-items: center; margin-bottom: 1rem; padding: 1rem; background: rgba(102, 126, 234, 0.1); border-radius: 10px;">
+                                <div style="width: 4px; height: 40px; background: #667eea; margin-right: 1rem; border-radius: 2px;"></div>
+                                <div>
+                                    <strong>10:00 AM - Training Session</strong>
+                                    <div style="color: #64748b;">Team practice at training ground</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; margin-bottom: 1rem; padding: 1rem; background: rgba(240, 147, 251, 0.1); border-radius: 10px;">
+                                <div style="width: 4px; height: 40px; background: #f093fb; margin-right: 1rem; border-radius: 2px;"></div>
+                                <div>
+                                    <strong>2:00 PM - Team Meeting</strong>
+                                    <div style="color: #64748b;">Tactical discussion</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; margin-bottom: 1rem; padding: 1rem; background: rgba(245, 87, 108, 0.1); border-radius: 10px;">
+                                <div style="width: 4px; height: 40px; background: #f5576c; margin-right: 1rem; border-radius: 2px;"></div>
+                                <div>
+                                    <strong>9:00 PM - Match vs Sassuolo</strong>
+                                    <div style="color: #64748b;">Serie A League Match</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-list-alt"></i> Upcoming Fixtures</h3>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Match</th>
+                                <th>Competition</th>
+                                <th>Venue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Nov 11</td>
+                                <td>21:00</td>
+                                <td>Juventus vs Sassuolo</td>
+                                <td>Serie A</td>
+                                <td>Home</td>
+                            </tr>
+                            <tr>
+                                <td>Nov 18</td>
+                                <td>18:30</td>
+                                <td>AC Milan vs Juventus</td>
+                                <td>Serie A</td>
+                                <td>Away</td>
+                            </tr>
+                            <tr>
+                                <td>Nov 25</td>
+                                <td>20:45</td>
+                                <td>Juventus vs Atalanta</td>
+                                <td>Champions League</td>
+                                <td>Home</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Finance Page -->
+            <div class="page-content" id="finance">
+                <div class="grid grid-4">
+                    <div class="card stat-card">
+                        <i class="fas fa-wallet" style="font-size: 2rem; color: #22c55e; margin-bottom: 1rem;"></i>
+                        <div class="stat-value">€45.2M</div>
+                        <div class="stat-label">Current Budget</div>
+                    </div>
+                    <div class="card stat-card">
+                        <i class="fas fa-chart-line" style="font-size: 2rem; color: #667eea; margin-bottom: 1rem;"></i>
+                        <div class="stat-value">€120M</div>
+                        <div class="stat-label">Revenue This Season</div>
+                    </div>
+                    <div class="card stat-card">
+                        <i class="fas fa-credit-card" style="font-size: 2rem; color: #f5576c; margin-bottom: 1rem;"></i>
+                        <div class="stat-value">€85M</div>
+                        <div class="stat-label">Total Expenses</div>
+                    </div>
+                    <div class="card stat-card">
+                        <i class="fas fa-percentage" style="font-size: 2rem; color: #f093fb; margin-bottom: 1rem;"></i>
+                        <div class="stat-value">+29%</div>
+                        <div class="stat-label">Profit Growth</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-chart-pie"></i> Budget Breakdown</h3>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-between; align-items: center; margin-bottom: 1rem;">
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 12px; height: 12px; background: #667eea; border-radius: 50%; margin-right: 0.5rem;"></div>
+                                    <span>Player Salaries</span>
+                                </div>
+                                <strong>€35M (58%)</strong>
+                            </div>
+                            <div class="progress" style="margin-bottom: 1rem;">
+                                <div class="progress-bar" style="width: 58%; background: #667eea;"></div>
+                            </div>
+
+                            <div style="display: flex; justify-between; align-items: center; margin-bottom: 1rem;">
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 12px; height: 12px; background: #f093fb; border-radius: 50%; margin-right: 0.5rem;"></div>
+                                    <span>Transfers</span>
+                                </div>
+                                <strong>€25M (42%)</strong>
+                            </div>
+                            <div class="progress" style="margin-bottom: 1rem;">
+                                <div class="progress-bar" style="width: 42%; background: #f093fb;"></div>
+                            </div>
+
+                            <div style="display: flex; justify-between; align-items: center; margin-bottom: 1rem;">
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 12px; height: 12px; background: #4facfe; border-radius: 50%; margin-right: 0.5rem;"></div>
+                                    <span>Operations</span>
+                                </div>
+                                <strong>€15M (25%)</strong>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: 25%; background: #4facfe;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-money-bill-wave"></i> Recent Transactions</h3>
+                        </div>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <div style="display: flex; justify-between; align-items: center; padding: 1rem; border-bottom: 1px solid rgba(0,0,0,0.1);">
+                                <div>
+                                    <strong>Player Salary - C. Ronaldo</strong>
+                                    <div style="color: #64748b; font-size: 0.9rem;">Monthly payment</div>
+                                </div>
+                                <span style="color: #ef4444; font-weight: bold;">-€2.5M</span>
+                            </div>
+                            <div style="display: flex; justify-between; align-items: center; padding: 1rem; border-bottom: 1px solid rgba(0,0,0,0.1);">
+                                <div>
+                                    <strong>Match Revenue</strong>
+                                    <div style="color: #64748b; font-size: 0.9rem;">vs Bologna</div>
+                                </div>
+                                <span style="color: #22c55e; font-weight: bold;">+€1.8M</span>
+                            </div>
+                            <div style="display: flex; justify-between; align-items: center; padding: 1rem; border-bottom: 1px solid rgba(0,0,0,0.1);">
+                                <div>
+                                    <strong>Sponsorship Deal</strong>
+                                    <div style="color: #64748b; font-size: 0.9rem;">Adidas quarterly</div>
+                                </div>
+                                <span style="color: #22c55e; font-weight: bold;">+€5.2M</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transfers Page -->
+            <div class="page-content" id="transfers">
+                <div class="grid grid-3">
+                    <div class="card stat-card">
+                        <i class="fas fa-user-plus" style="font-size: 2rem; color: #22c55e; margin-bottom: 1rem;"></i>
+                        <div class="stat-value">5</div>
+                        <div class="stat-label">Players In</div>
+                    </div>
+                    <div class="card stat-card">
+                        <i class="fas fa-user-minus" style="font-size: 2rem; color: #ef4444; margin-bottom: 1rem;"></i>
+                        <div class="stat-value">3</div>
+                        <div class="stat-label">Players Out</div>
+                    </div>
+                    <div class="card stat-card">
+                        <i class="fas fa-euro-sign" style="font-size: 2rem; color: #667eea; margin-bottom: 1rem;"></i>
+                        <div class="stat-value">€240.6M</div>
+                        <div class="stat-label">Transfer Budget</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-search"></i> Transfer Targets</h3>
+                            <a href="#" class="btn btn-primary">Add Target</a>
+                        </div>
+                        <div class="player-card">
+                            <div class="player-avatar">EM</div>
+                            <div style="flex: 1;">
+                                <strong>Erling Haaland</strong>
+                                <div style="color: #64748b;">Borussia Dortmund • Forward</div>
+                                <div style="color: #22c55e; font-size: 0.9rem;">Market Value: €150M</div>
+                            </div>
+                            <button class="btn btn-primary" style="padding: 0.5rem 1rem;">Make Offer</button>
+                        </div>
+                        <div class="player-card">
+                            <div class="player-avatar">KM</div>
+                            <div style="flex: 1;">
+                                <strong>Kylian Mbappé</strong>
+                                <div style="color: #64748b;">PSG • Forward</div>
+                                <div style="color: #22c55e; font-size: 0.9rem;">Market Value: €200M</div>
+                            </div>
+                            <button class="btn btn-primary" style="padding: 0.5rem 1rem;">Make Offer</button>
+                        </div>
+                        <div class="player-card">
+                            <div class="player-avatar">PF</div>
+                            <div style="flex: 1;">
+                                <strong>Phil Foden</strong>
+                                <div style="color: #64748b;">Manchester City • Midfielder</div>
+                                <div style="color: #22c55e; font-size: 0.9rem;">Market Value: €80M</div>
+                            </div>
+                            <button class="btn btn-primary" style="padding: 0.5rem 1rem;">Make Offer</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-handshake"></i> Active Negotiations</h3>
+                        </div>
+                        <div style="padding: 1rem; background: rgba(34, 197, 94, 0.1); border-radius: 10px; margin-bottom: 1rem; border-left: 4px solid #22c55e;">
+                            <div style="display: flex; justify-content: between; align-items: center;">
+                                <div>
+                                    <strong>Matthijs de Ligt</strong>
+                                    <div style="color: #64748b;">Ajax • Defender</div>
+                                </div>
+                                <span style="background: #22c55e; color: white; padding: 0.25rem 0.5rem; border-radius: 5px; font-size: 0.8rem;">90% Complete</span>
+                            </div>
+                            <div style="margin-top: 0.5rem;">
+                                <div style="color: #16a34a; font-weight: bold;">Offer: €75M + bonuses</div>
+                                <div style="color: #64748b; font-size: 0.9rem;">Expected completion: 2 days</div>
+                            </div>
+                        </div>
+
+                        <div style="padding: 1rem; background: rgba(245, 158, 11, 0.1); border-radius: 10px; margin-bottom: 1rem; border-left: 4px solid #f59e0b;">
+                            <div style="display: flex; justify-content: between; align-items: center;">
+                                <div>
+                                    <strong>Federico Chiesa</strong>
+                                    <div style="color: #64748b;">Fiorentina • Winger</div>
+                                </div>
+                                <span style="background: #f59e0b; color: white; padding: 0.25rem 0.5rem; border-radius: 5px; font-size: 0.8rem;">In Progress</span>
+                            </div>
+                            <div style="margin-top: 0.5rem;">
+                                <div style="color: #d97706; font-weight: bold;">Offer: €50M</div>
+                                <div style="color: #64748b; font-size: 0.9rem;">Awaiting club response</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-history"></i> Transfer History</h3>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Player</th>
+                                <th>From/To</th>
+                                <th>Fee</th>
+                                <th>Date</th>
+                                <th>Type</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Cristiano Ronaldo</strong></td>
+                                <td>Real Madrid</td>
+                                <td>€100M</td>
+                                <td>July 2018</td>
+                                <td><span style="color: #22c55e;">IN</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Paulo Dybala</strong></td>
+                                <td>Palermo</td>
+                                <td>€40M</td>
+                                <td>June 2015</td>
+                                <td><span style="color: #22c55e;">IN</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Miralem Pjanic</strong></td>
+                                <td>Barcelona</td>
+                                <td>€60M</td>
+                                <td>September 2020</td>
+                                <td><span style="color: #ef4444;">OUT</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Youth Academy Page -->
+            <div class="page-content" id="academy">
+                <div class="grid grid-3">
+                    <div class="card stat-card">
+                        <i class="fas fa-graduation-cap" style="font-size: 2rem; color: #667eea; margin-bottom: 1rem;"></i>
+                        <div class="stat-value">45</div>
+                        <div class="stat-label">Academy Players</div>
+                    </div>
+                    <div class="card stat-card">
+                        <i class="fas fa-star" style="font-size: 2rem; color: #f59e0b; margin-bottom: 1rem;"></i>
+                        <div class="stat-value">8</div>
+                        <div class="stat-label">Promoted to Senior</div>
+                    </div>
+                    <div class="card stat-card">
+                        <i class="fas fa-trophy" style="font-size: 2rem; color: #22c55e; margin-bottom: 1rem;"></i>
+                        <div class="stat-value">3</div>
+                        <div class="stat-label">Youth Trophies</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-seedling"></i> Rising Stars</h3>
+                            <a href="#" class="btn btn-primary">View All</a>
+                        </div>
+                        <div class="player-card">
+                            <div class="player-avatar">MM</div>
+                            <div style="flex: 1;">
+                                <strong>Marco Melegoni</strong>
+                                <div style="color: #64748b;">Age: 19 • Midfielder</div>
+                                <div style="color: #22c55e; font-size: 0.9rem;">Potential: ⭐⭐⭐⭐⭐</div>
+                            </div>
+                            <button class="btn btn-primary" style="padding: 0.5rem 1rem;">Promote</button>
+                        </div>
+                        <div class="player-card">
+                            <div class="player-avatar">LR</div>
+                            <div style="flex: 1;">
+                                <strong>Lorenzo Ricci</strong>
+                                <div style="color: #64748b;">Age: 18 • Forward</div>
+                                <div style="color: #22c55e; font-size: 0.9rem;">Potential: ⭐⭐⭐⭐</div>
+                            </div>
+                            <button class="btn btn-primary" style="padding: 0.5rem 1rem;">Promote</button>
+                        </div>
+                        <div class="player-card">
+                            <div class="player-avatar">AB</div>
+                            <div style="flex: 1;">
+                                <strong>Alessandro Bia</strong>
+                                <div style="color: #64748b;">Age: 17 • Defender</div>
+                                <div style="color: #22c55e; font-size: 0.9rem;">Potential: ⭐⭐⭐⭐</div>
+                            </div>
+                            <button class="btn btn-primary" style="padding: 0.5rem 1rem;">Promote</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-dumbbell"></i> Training Programs</h3>
+                        </div>
+                        <div style="padding: 1rem; background: rgba(102, 126, 234, 0.1); border-radius: 10px; margin-bottom: 1rem;">
+                            <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 0.5rem;">
+                                <strong>Technical Skills</strong>
+                                <span style="color: #667eea; font-weight: bold;">92%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: 92%; background: #667eea;"></div>
+                            </div>
+                        </div>
+                        <div style="padding: 1rem; background: rgba(240, 147, 251, 0.1); border-radius: 10px; margin-bottom: 1rem;">
+                            <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 0.5rem;">
+                                <strong>Physical Conditioning</strong>
+                                <span style="color: #f093fb; font-weight: bold;">87%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: 87%; background: #f093fb;"></div>
+                            </div>
+                        </div>
+                        <div style="padding: 1rem; background: rgba(79, 172, 254, 0.1); border-radius: 10px;">
+                            <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 0.5rem;">
+                                <strong>Tactical Awareness</strong>
+                                <span style="color: #4facfe; font-weight: bold;">78%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: 78%; background: #4facfe;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-calendar-check"></i> Academy Schedule</h3>
+                        <a href="#" class="btn btn-primary">Add Session</a>
+                    </div>
+                    <div class="grid grid-3">
+                        <div style="text-align: center; padding: 1rem; background: rgba(102, 126, 234, 0.1); border-radius: 15px;">
+                            <i class="fas fa-futbol" style="font-size: 2rem; color: #667eea; margin-bottom: 1rem;"></i>
+                            <h4>U19 Training</h4>
+                            <p style="color: #64748b; margin: 0.5rem 0;">Monday, Wednesday, Friday</p>
+                            <p style="color: #64748b;">4:00 PM - 6:00 PM</p>
+                        </div>
+                        <div style="text-align: center; padding: 1rem; background: rgba(240, 147, 251, 0.1); border-radius: 15px;">
+                            <i class="fas fa-running" style="font-size: 2rem; color: #f093fb; margin-bottom: 1rem;"></i>
+                            <h4>U17 Training</h4>
+                            <p style="color: #64748b; margin: 0.5rem 0;">Tuesday, Thursday, Saturday</p>
+                            <p style="color: #64748b;">3:00 PM - 5:00 PM</p>
+                        </div>
+                        <div style="text-align: center; padding: 1rem; background: rgba(79, 172, 254, 0.1); border-radius: 15px;">
+                            <i class="fas fa-medal" style="font-size: 2rem; color: #4facfe; margin-bottom: 1rem;"></i>
+                            <h4>U15 Training</h4>
+                            <p style="color: #64748b; margin: 0.5rem 0;">Monday, Wednesday, Friday</p>
+                            <p style="color: #64748b;">2:00 PM - 4:00 PM</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Loading Screen
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+                createParticles();
+                startAnimations();
+            }, 2000);
+        });
+
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('bgParticles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.width = Math.random() * 10 + 5 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDuration = Math.random() * 3 + 3 + 's';
+                particle.style.animationDelay = Math.random() * 2 + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Navigation
+        const navItems = document.querySelectorAll('.nav-item');
+        const pageContents = document.querySelectorAll('.page-content');
+        const pageTitle = document.getElementById('pageTitle');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                // Remove active class from all nav items
+                navItems.forEach(nav => nav.classList.remove('active'));
+                
+                // Add active class to clicked item
+                item.classList.add('active');
+                
+                // Hide all page contents
+                pageContents.forEach(page => page.classList.remove('active'));
+                
+                // Show selected page
+                const targetPage = item.getAttribute('data-page');
+                document.getElementById(targetPage).classList.add('active');
+                
+                // Update page title
+                pageTitle.textContent = item.textContent.trim();
+                
+                // Show notification
+                showNotification(`Switched to ${item.textContent.trim()}`);
+            });
+        });
+
+        // Start animations
+        function startAnimations() {
+            // Animate progress bars
+            const progressBars = document.querySelectorAll('.progress-bar');
+            progressBars.forEach((bar, index) => {
+                setTimeout(() => {
+                    bar.style.width = bar.style.width || '0%';
+                }, index * 200);
+            });
+
+            // Animate stat values
+            const statValues = document.querySelectorAll('.stat-value');
+            statValues.forEach(stat => {
+                const finalValue = stat.textContent;
+                if (!isNaN(parseInt(finalValue))) {
+                    animateValue(stat, 0, parseInt(finalValue), 2000);
+                }
+            });
+        }
+
+        // Animate number values
+        function animateValue(element, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const current = Math.floor(progress * (end - start) + start);
+                element.textContent = current + (element.textContent.includes('%') ? '%' : '');
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Interactive features
+        document.addEventListener('DOMContentLoaded', () => {
+            // Calendar day clicks
+            const calendarDays = document.querySelectorAll('.calendar-day');
+            calendarDays.forEach(day => {
+                day.addEventListener('click', () => {
+                    calendarDays.forEach(d => d.classList.remove('today'));
+                    day.classList.add('today');
+                    showNotification(`Selected ${day.textContent} November`);
+                });
+            });
+
+            // Table row hover effects
+            const tableRows = document.querySelectorAll('.table tr');
+            tableRows.forEach(row => {
+                row.addEventListener('mouseenter', () => {
+                    row.style.transform = 'scale(1.02)';
+                    row.style.backgroundColor = 'rgba(102, 126, 234, 0.1)';
+                });
+                
+                row.addEventListener('mouseleave', () => {
+                    row.style.transform = 'scale(1)';
+                    row.style.backgroundColor = 'transparent';
+                });
+            });
+
+            // Button click effects
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    
+                    // Create ripple effect
+                    const ripple = document.createElement('span');
+                    ripple.style.cssText = `
+                        position: absolute;
+                        border-radius: 50%;
+                        background: rgba(255, 255, 255, 0.6);
+                        animation: ripple 0.6s linear;
+                        pointer-events: none;
+                    `;
+                    
+                    const rect = button.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    ripple.style.width = ripple.style.height = size + 'px';
+                    ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+                    ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+                    
+                    button.style.position = 'relative';
+                    button.appendChild(ripple);
+                    
+                    setTimeout(() => {
+                        ripple.remove();
+                    }, 600);
+                    
+                    showNotification('Action performed!');
+                });
+            });
+
+            // Add ripple animation to CSS
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes ripple {
+                    to {
+                        transform: scale(4);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+
+            // Player card interactions
+            const playerCards = document.querySelectorAll('.player-card');
+            playerCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    const playerName = card.querySelector('strong').textContent;
+                    showNotification(`Viewing ${playerName}'s profile`);
+                });
+            });
+
+            // Message interactions
+            const messages = document.querySelectorAll('.message');
+            messages.forEach(message => {
+                message.addEventListener('click', () => {
+                    const sender = message.querySelector('strong').textContent;
+                    showNotification(`Opening conversation with ${sender}`);
+                });
+            });
+
+            // Auto-refresh stats every 30 seconds
+            setInterval(() => {
+                const statValues = document.querySelectorAll('.stat-value');
+                statValues.forEach(stat => {
+                    if (Math.random() > 0.7) { // 30% chance to update
+                        stat.style.animation = 'pulse 0.5s ease';
+                        setTimeout(() => {
+                            stat.style.animation = '';
+                        }, 500);
+                    }
+                });
+            }, 30000);
+
+            // Dynamic time updates
+            setInterval(() => {
+                const timeElements = document.querySelectorAll('small');
+                timeElements.forEach(time => {
+                    if (time.textContent.includes('minutes ago')) {
+                        const currentMinutes = parseInt(time.textContent);
+                        if (currentMinutes < 60) {
+                            time.textContent = `${currentMinutes + 1} minutes ago`;
+                        }
+                    }
+                });
+            }, 60000);
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                switch (e.key) {
+                    case '1':
+                        e.preventDefault();
+                        document.querySelector('[data-page="dashboard"]').click();
+                        break;
+                    case '2':
+                        e.preventDefault();
+                        document.querySelector('[data-page="squad"]').click();
+                        break;
+                    case '3':
+                        e.preventDefault();
+                        document.querySelector('[data-page="messenger"]').click();
+                        break;
+                    case '4':
+                        e.preventDefault();
+                        document.querySelector('[data-page="statistics"]').click();
+                        break;
+                }
+            }
+        });
+
+        // Mobile touch gestures
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].clientX;
+            const touchEndY = e.changedTouches[0].clientY;
+            const diffX = touchStartX - touchEndX;
+            const diffY = touchStartY - touchEndY;
+
+            // Swipe left/right for navigation
+            if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
+                const activeNav = document.querySelector('.nav-item.active');
+                const allNavs = Array.from(document.querySelectorAll('.nav-item'));
+                const currentIndex = allNavs.indexOf(activeNav);
+
+                if (diffX > 0 && currentIndex < allNavs.length - 1) {
+                    // Swipe left - next page
+                    allNavs[currentIndex + 1].click();
+                } else if (diffX < 0 && currentIndex > 0) {
+                    // Swipe right - previous page
+                    allNavs[currentIndex - 1].click();
+                }
+            }
+        });
+
+        // Performance monitoring
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = 'fadeInUp 0.6s ease forwards';
+                }
+            });
+        });
+
+        // Observe all cards for scroll animations
+        document.querySelectorAll('.card').forEach(card => {
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>
